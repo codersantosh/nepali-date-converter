@@ -162,12 +162,15 @@ jobs:
       - name: Regenerate translation template into languages/
         env:
           VERSION: ${{ needs.guard.outputs.version }}
+          COMMIT: ${{ needs.guard.outputs.commit }}
         run: |
           set -euo pipefail
           staging="deploy/package/nepali-date-converter"
           wp i18n make-pot "$staging" "$staging/languages/nepali-date-converter.pot" \
             --domain=nepali-date-converter \
             --exclude=vendor,node_modules
+          epoch="$(git log -1 --format=%ct "$COMMIT")"
+          python3 .github/scripts/normalize-pot.py "$staging/languages/nepali-date-converter.pot" "$epoch"
           grep -Fq "Project-Id-Version: Nepali Date Converter ${VERSION}" "$staging/languages/nepali-date-converter.pot"
 
       - name: Lint staged PHP
