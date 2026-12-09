@@ -1,7 +1,7 @@
 # Nepali Date Converter
 
 ![License](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)
-![WordPress Version](https://img.shields.io/badge/WordPress-6.0%2B-blue.svg)
+![WordPress Version](https://img.shields.io/badge/WordPress-4.9%2B-blue.svg)
 ![PHP Version](https://img.shields.io/badge/PHP-7.2%2B-blue.svg)
 
 Convert dates between English (Gregorian) and Nepali (Bikram Sambat) formats with widgets, shortcodes, and developer custom functions.
@@ -89,18 +89,32 @@ Please visit [Nepali Date Converter](https://www.addonspress.com/wordpress-plugi
 Use these functions in your theme or custom plugins:
 
 ```php
-// Convert English to Nepali date
-ndc_eng_to_nep_date($year, $month, $day);
+// Convert English to Nepali date (array: year, month, day[, hour, min, sec])
+$result = ndc_eng_to_nep_date( array( 'year' => 2015, 'month' => 9, 'day' => 11 ) );
 
-// Convert with formatted string
-ndc_convert_eng_to_nep($format, $date);
+// Convert with formatted string ('Y-m-d' input, PHP date format output)
+$result = ndc_convert_eng_to_nep( '2015-09-11', 'nep_char', 'D, F j, Y' );
 
-// Convert Nepali to English date
-ndc_nep_to_eng_date($year, $month, $day);
+// Convert Nepali to English date (array: year, month, day)
+$result = ndc_nep_to_eng_date( array( 'year' => 2072, 'month' => 6, 'day' => 8 ) );
 
-// Convert with formatted string
-ndc_convert_nep_to_eng($format, $date);
+// Convert with formatted string ('Y-m-d' input, PHP date format output)
+$result = ndc_convert_nep_to_eng( '2072-06-08', 'D, F j, Y' );
 ```
+
+Every function returns the same array shape:
+
+```php
+array(
+    'from'     => 'eng', // or 'nep'
+    'eng_date' => array( 'year' => 2015, 'month' => 9, 'date' => 11 ),
+    'nep_date' => array( 'year' => 2072, 'month' => 6, 'date' => 8 ),
+    'result'   => '...formatted date...',
+    'error'    => '', // non-empty message when the input date is invalid
+)
+```
+
+On invalid input (out of range, or a day beyond the month's length) `result` is empty and `error` contains the message — always check `error` first.
 
 ## FAQ
 
@@ -122,11 +136,30 @@ Absolutely! Use the provided helper functions or shortcodes as needed.
 
 ## Changelog
 
+### 3.0.7 - 2026-12-09
+
+- Fixed the number of days for Mangsir (30 to 29), Poush (29 to 30), and Magh (30 to 29) in BS 2083
+- Fixed range-edge conversions (supported English range derived from calendar data: 1943-04-14 to 2043-04-15)
+- Fixed invalid-date handling: invalid dates now return an `error` key instead of converting silently or throwing a fatal error (developer API change — see Developer Functions)
+- Fixed converter shortcode AJAX script loading on shortcode-only pages
+- Fixed settings saving for programmatic `update_option()` calls; added `uninstall.php`
+- Tested up to WordPress 7.2
+
 ### 3.0.6 - 2026-10-17
 
 - Fixed the number of days for Ashoj in BS 2083 (30 to 31)
 - Fixed the number of days for Shrawan in BS 2096 (31 to 32)
 - Tested up to WordPress 7.1
+
+### 3.0.5
+
+- Fixed the number of days for months in BS 2082
+
+### 3.0.4 - 2025-05-02
+
+- Fixed return of proper integer for format 'U'
+- Fixed post date extraction
+- Added filter to correct time display
 
 ### 3.0.0 - 2025-03-28
 
@@ -136,8 +169,6 @@ Absolutely! Use the provided helper functions or shortcodes as needed.
 - Support for dates from 2000 to 2099 BS
 - Code hardening and data sanitization
 - PHP 7.2+ minimum requirement
-
-Here's a rewritten version tailored for the Nepali Date Converter project:
 
 ## Contributing
 
