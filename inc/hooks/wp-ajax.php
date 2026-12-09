@@ -49,12 +49,16 @@ if ( ! function_exists( 'ndc_ajax_callback' ) ) :
 				$result = ndc_nep_to_eng_date( $date, $result_format );
 			}
 
+			if ( is_array( $result ) && ! empty( $result['error'] ) ) {
+				wp_send_json_error( $result['error'] );
+			}
+
 			if ( isset( $result['result'] ) ) {
 				wp_send_json_success( wp_kses_post( $result['result'] ) );
 			} else {
 				wp_send_json_error( __( 'Conversion failed', 'nepali-date-converter' ) );
 			}
-		} catch ( Exception $e ) {
+		} catch ( Throwable $e ) {
 			wp_send_json_error( $e->getMessage() );
 		}
 

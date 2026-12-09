@@ -119,15 +119,6 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 				'general'
 			);
 
-			// Add nonce field.
-			add_settings_field(
-				'ndc_post_date_nonce',
-				'',
-				array( $this, 'render_nonce_field' ),
-				'general',
-				'ndc_post_date_section'
-			);
-
 			// Register settings fields.
 			add_settings_field(
 				'ndc_post_date_options[active]',
@@ -200,7 +191,8 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 		 * @since 2.0.0
 		 */
 		public function render_nonce_field(): void {
-			wp_nonce_field( 'ndc_post_date_options_nonce', 'ndc_post_date_nonce' );
+			// No-op since 3.0.7: core provides the settings nonce field.
+			// Kept for backward compatibility.
 		}
 
 		/**
@@ -414,34 +406,42 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 		 * @since 2.0.0
 		 */
 		public function sanitize_options( array $options ): array {
-			// Verify nonce.
-			if ( ! isset( $_POST['ndc_post_date_nonce'] ) ||
-			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ndc_post_date_nonce'] ) ), 'ndc_post_date_options_nonce' ) ) {
-				wp_die( esc_html__( 'Security check failed', 'nepali-date-converter' ) );
-			}
+			// Pure sanitizer: nonce and capability checks are enforced by core
+			// (options.php) before this callback runs. Programmatic
+			// update_option() calls therefore work without $_POST data.
+			$sanitized = array();
 
-			// Active settings.
-			$sanitized['active']['date']          = isset( $options['active']['date'] );
-			$sanitized['active']['time']          = isset( $options['active']['time'] );
-			$sanitized['active']['modified_date'] = isset( $options['active']['modified_date'] );
-			$sanitized['active']['modified_time'] = isset( $options['active']['modified_time'] );
+			// Active settings. Use !empty() (not isset()) so explicit false
+			// values in the canonical stored shape stay false when the
+			// sanitized output is fed back through update_option().
+			$sanitized['active']['date']          = ! empty( $options['active']['date'] );
+			$sanitized['active']['time']          = ! empty( $options['active']['time'] );
+			$sanitized['active']['modified_date'] = ! empty( $options['active']['modified_date'] );
+			$sanitized['active']['modified_time'] = ! empty( $options['active']['modified_time'] );
 
 			// Date format.
-			$sanitized['date_format']['selected'] = isset( $options['date_format']['selected'] ) ? sanitize_text_field( $options['date_format']['selected'] ) : 'F j, Y';
-			$sanitized['date_format']['custom']   = isset( $options['date_format']['custom'] ) ? sanitize_text_field( $options['date_format']['custom'] ) : '';
+			$sanitized['date_format']['selected'] = isset( $options['date_format']['selected'] ) && is_scalar( $options['date_format']['selected'] ) ? sanitize_text_field( (string) $options['date_format']['selected'] ) : 'F j, Y';
+			$sanitized['date_format']['custom']   = isset( $options['date_format']['custom'] ) && is_scalar( $options['date_format']['custom'] ) ? sanitize_text_field( (string) $options['date_format']['custom'] ) : '';
 
 			// Force format.
-			$sanitized['force_format'] = isset( $options['force_format'] );
+			$sanitized['force_format'] = ! empty( $options['force_format'] );
 
 			// Human time diff.
-			$sanitized['human_time_diff']['front']   = isset( $options['human_time_diff']['front'] );
-			$sanitized['human_time_diff']['home']    = isset( $options['human_time_diff']['home'] );
-			$sanitized['human_time_diff']['archive'] = isset( $options['human_time_diff']['archive'] );
-			$sanitized['human_time_diff']['single']  = isset( $options['human_time_diff']['single'] );
-			$sanitized['human_time_diff']['suffix']  = sanitize_text_field( $options['human_time_diff']['suffix'] );
+			$sanitized['human_time_diff']['front']   = ! empty( $options['human_time_diff']['front'] );
+			$sanitized['human_time_diff']['home']    = ! empty( $options['human_time_diff']['home'] );
+			$sanitized['human_time_diff']['archive'] = ! empty( $options['human_time_diff']['archive'] );
+			$sanitized['human_time_diff']['single']  = ! empty( $options['human_time_diff']['single'] );
+			$sanitized['human_time_diff']['suffix']  = isset( $options['human_time_diff']['suffix'] ) && is_scalar( $options['human_time_diff']['suffix'] ) ? sanitize_text_field( (string) $options['human_time_diff']['suffix'] ) : '';
 
 			// Post types.
-			$sanitized['post_types'] = isset( $options['post_types'] ) ? array_map( 'sanitize_key', $options['post_types'] ) : array();
+			$sanitized['post_types'] = array();
+			if ( isset( $options['post_types'] ) && is_array( $options['post_types'] ) ) {
+				foreach ( $options['post_types'] as $post_type ) {
+					if ( is_scalar( $post_type ) ) {
+						$sanitized['post_types'][] = sanitize_key( (string) $post_type );
+					}
+				}
+			}
 
 			return $sanitized;
 		}
@@ -453,7 +453,7 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 		 */
 		public function add_settings_js(): void {
 			$current_screen = get_current_screen();
-			if ( 'options-general' !== $current_screen->id ) {
+			if ( ! $current_screen || 'options-general' !== $current_screen->id ) {
 				return;
 			}
 
@@ -540,7 +540,7 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 					$format
 				);
 
-				if ( ! isset( $nepali_date['result'] ) ) {
+				if ( ! is_array( $nepali_date ) || ! empty( $nepali_date['error'] ) || ! isset( $nepali_date['result'] ) ) {
 					throw new Exception( 'Invalid date conversion result' );
 				}
 
@@ -558,6 +558,11 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 		public function ajax_get_date_format(): void {
 			// Verify nonce first.
 			check_ajax_referer( 'ndc_date_format_nonce', '_ajax_nonce' );
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( esc_html__( 'Unauthorized', 'nepali-date-converter' ) );
+				wp_die();
+			}
 
 			if ( ! isset( $_POST['date'] ) ) {
 				wp_send_json_error( esc_html__( 'Date format not provided', 'nepali-date-converter' ) );
@@ -583,8 +588,28 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 		 */
 		public function init(): void {
 			// Load options for both backend and frontend.
-			$db_options    = get_option( 'ndc_post_date_options', self::DEFAULTS );
-			$this->options = wp_parse_args( $db_options, self::DEFAULTS );
+			$db_options = get_option( 'ndc_post_date_options', self::DEFAULTS );
+			if ( ! is_array( $db_options ) ) {
+				$db_options = self::DEFAULTS;
+			}
+
+			$this->options = self::DEFAULTS;
+			foreach ( array( 'active', 'date_format', 'human_time_diff' ) as $section ) {
+				if ( isset( $db_options[ $section ] ) && is_array( $db_options[ $section ] ) ) {
+					$this->options[ $section ] = array_merge( self::DEFAULTS[ $section ], $db_options[ $section ] );
+				}
+			}
+			if ( array_key_exists( 'force_format', $db_options ) ) {
+				$this->options['force_format'] = (bool) $db_options['force_format'];
+			}
+			if ( array_key_exists( 'post_types', $db_options ) ) {
+				$this->options['post_types'] = is_array( $db_options['post_types'] ) ? $db_options['post_types'] : self::DEFAULTS['post_types'];
+			}
+			foreach ( $db_options as $key => $value ) {
+				if ( ! array_key_exists( $key, $this->options ) ) {
+					$this->options[ $key ] = $value;
+				}
+			}
 			$this->options = apply_filters( 'ndc_post_date_options', $this->options );
 
 			// Skip frontend hooks in admin.
@@ -686,7 +711,7 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 				$result_format
 			);
 
-			return $nepali_date && isset( $nepali_date['result'] ) ? $nepali_date['result'] : $the_date;
+			return ( is_array( $nepali_date ) && empty( $nepali_date['error'] ) && isset( $nepali_date['result'] ) ) ? $nepali_date['result'] : $the_date;
 		}
 
 

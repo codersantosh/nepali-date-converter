@@ -3,11 +3,11 @@ Contributors: addonspress, acmeit, codersantosh
 Donate link: https://www.addonspress.com/
 Tags: Nepali post date, Nepali date converter, today Nepali date, English to Nepali date converter, Nepali to English date converter
 Requires at least: 4.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 3.0.6
+Stable tag: 3.0.7
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html 
+License URI: https://www.gnu.org/licenses/gpl-2.0.html 
 
 Convert English dates to Nepali and vice versa, including WordPress post dates. Includes widgets, shortcodes, and custom functions.
 
@@ -120,6 +120,16 @@ Absolutely. Use the helper functions or shortcodes as needed.
 7. Combined output via shortcode
 
 == Changelog ==
+
+= 3.0.7 - 2026-12-09 =
+* Fixed: Corrected the number of days for Mangsir (30 to 29), Poush (29 to 30) and Magh (30 to 29) in BS 2083. Dates from Mangsir 1, 2083 onward converted one day late, including BS 2084 New Year.
+* Fixed: Range-edge conversions. English dates before 1944 and after April 2043 converted incorrectly or ran past the end of the calendar data; the supported range is now derived from the calendar data (1943-04-14 to 2043-04-15).
+* Fixed: Invalid dates (for example February 30, or a Nepali day beyond the month length) are now rejected instead of converting silently or throwing a fatal error.
+* Changed (developer API): ndc_eng_to_nep_date() and ndc_nep_to_eng_date() always return the date-data array. Check the 'error' key: on success it is empty and 'result' holds the converted date; on failure 'result' is empty and 'error' holds the message. Code that treated a string return as an error must be updated.
+* Fixed: The converter shortcode now loads its AJAX script on pages that use only the shortcode (previously it only loaded when the converter widget was active), and conversion errors are displayed in the result area.
+* Fixed: Settings saving no longer fails when options are saved programmatically (without a settings form submission); partial stored options are merged with defaults safely.
+* Added: uninstall.php removes the plugin settings on uninstall. Deactivation still preserves settings.
+* Updated: Tested up to WordPress 7.2.
 
 = 3.0.6 - 2026-10-17 =
 * Fixed: Corrected the number of days for Ashoj in BS 2083 (30 to 31).

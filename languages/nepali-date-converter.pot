@@ -1,47 +1,52 @@
-# Copyright (C) 2025 addonspress
+# Copyright (C) 2026 addonspress
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Nepali Date Converter 3.0.4\n"
+"Project-Id-Version: Nepali Date Converter 3.0.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/nepali-date-converter\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-05-02T06:24:47+00:00\n"
+"POT-Creation-Date: 2026-12-09T06:24:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.6.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: nepali-date-converter\n"
 
 #. Plugin Name of the plugin
+#: nepali-date-converter.php
 #: inc/shortcode/shortcode-nepali-date-converter.php:30
-#: inc/widgets/widget-nepali-date-converter.php:47
-#: inc/widgets/widget-nepali-date-converter.php:182
+#: inc/widgets/widget-nepali-date-converter.php:44
+#: inc/widgets/widget-nepali-date-converter.php:179
 msgid "Nepali Date Converter"
 msgstr ""
 
 #. Plugin URI of the plugin
+#: nepali-date-converter.php
 msgid "https://www.addonspress.com/wordpress-plugins/nepali-date-converter/"
 msgstr ""
 
 #. Description of the plugin
+#: nepali-date-converter.php
 msgid "Convert English to Nepali Date and Vice Versa and Post Date to Nepali Date."
 msgstr ""
 
 #. Author of the plugin
+#: nepali-date-converter.php
 msgid "addonspress"
 msgstr ""
 
 #. Author URI of the plugin
+#: nepali-date-converter.php
 msgid "https://www.addonspress.com/"
 msgstr ""
 
-#: inc/class/ndc-frontend.php:420
+#: inc/class/ndc-frontend.php:454
 msgid "To Eng Date"
 msgstr ""
 
-#: inc/class/ndc-frontend.php:453
+#: inc/class/ndc-frontend.php:487
 msgid "To Nep Date"
 msgstr ""
 
@@ -53,211 +58,217 @@ msgstr ""
 msgid "Nepali Post Date - Nepali Date Converter"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:134
+#: inc/class/ndc-post-date.php:125
 msgid "Activate Nepali Post Date On"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:142
-#: inc/class/ndc-post-date.php:264
+#: inc/class/ndc-post-date.php:133
+#: inc/class/ndc-post-date.php:256
 msgid "Date Format"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:150
-#: inc/class/ndc-post-date.php:312
-#: inc/class/ndc-post-date.php:315
+#: inc/class/ndc-post-date.php:141
+#: inc/class/ndc-post-date.php:304
+#: inc/class/ndc-post-date.php:307
 msgid "Force Format"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:158
+#: inc/class/ndc-post-date.php:149
 msgid "Activate Nepali Human Time Diff On"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:166
+#: inc/class/ndc-post-date.php:157
 msgid "Post Types Support"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:178
+#: inc/class/ndc-post-date.php:169
 msgid "All Options related to NDC Post Date"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:192
+#: inc/class/ndc-post-date.php:183
 msgid "All Options related to NDC Post Date."
 msgstr ""
 
-#: inc/class/ndc-post-date.php:193
+#: inc/class/ndc-post-date.php:184
 msgid " Does not work on following date format: 'S'"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:215
-#: inc/class/ndc-post-date.php:218
+#: inc/class/ndc-post-date.php:207
+#: inc/class/ndc-post-date.php:210
 #: inc/shortcode/shortcode-today-date.php:29
 #: inc/widgets/widget-today-date.php:42
 #: inc/widgets/widget-today-date.php:164
 msgid "Date"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:219
+#: inc/class/ndc-post-date.php:211
 msgid "Uses get_the_date filter hook"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:224
-#: inc/class/ndc-post-date.php:227
+#: inc/class/ndc-post-date.php:216
+#: inc/class/ndc-post-date.php:219
 msgid "Time"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:228
+#: inc/class/ndc-post-date.php:220
 msgid "Uses get_the_time filter hook"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:233
-#: inc/class/ndc-post-date.php:236
+#: inc/class/ndc-post-date.php:225
+#: inc/class/ndc-post-date.php:228
 msgid "Date (Modified)"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:237
+#: inc/class/ndc-post-date.php:229
 msgid "Uses get_the_modified_date filter hook"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:242
-#: inc/class/ndc-post-date.php:245
+#: inc/class/ndc-post-date.php:234
+#: inc/class/ndc-post-date.php:237
 msgid "Time (Modified)"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:246
+#: inc/class/ndc-post-date.php:238
 msgid "Uses get_the_modified_time filter hook"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:286
+#: inc/class/ndc-post-date.php:278
 msgid "Custom:"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:287
+#: inc/class/ndc-post-date.php:279
 msgid "enter a custom date format in the following field"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:291
+#: inc/class/ndc-post-date.php:283
 msgid "Custom date format:"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:295
-#: inc/class/ndc-post-date.php:373
+#: inc/class/ndc-post-date.php:287
+#: inc/class/ndc-post-date.php:365
 msgid "Preview:"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:316
+#: inc/class/ndc-post-date.php:308
 msgid "When enabled, hard coded formats will be ignored. Example:"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:332
-#: inc/class/ndc-post-date.php:335
+#: inc/class/ndc-post-date.php:324
+#: inc/class/ndc-post-date.php:327
 msgid "Front Page"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:340
+#: inc/class/ndc-post-date.php:332
 msgid "Home - Blog Home"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:343
+#: inc/class/ndc-post-date.php:335
 msgid "Home (Blog Home)"
+msgstr ""
+
+#: inc/class/ndc-post-date.php:340
+#: inc/class/ndc-post-date.php:343
+msgid "Archive"
 msgstr ""
 
 #: inc/class/ndc-post-date.php:348
 #: inc/class/ndc-post-date.php:351
-msgid "Archive"
-msgstr ""
-
-#: inc/class/ndc-post-date.php:356
-#: inc/class/ndc-post-date.php:359
 msgid "Single"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:364
-#: inc/class/ndc-post-date.php:366
+#: inc/class/ndc-post-date.php:356
+#: inc/class/ndc-post-date.php:358
 msgid "Suffix"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:369
+#: inc/class/ndc-post-date.php:361
 msgid "Example"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:390
+#: inc/class/ndc-post-date.php:382
 msgid "No post types found!"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:420
-msgid "Security check failed"
-msgstr ""
-
-#: inc/class/ndc-post-date.php:549
+#: inc/class/ndc-post-date.php:547
 msgid "Error generating date preview"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:563
+#: inc/class/ndc-post-date.php:561
+msgid "Unauthorized"
+msgstr ""
+
+#: inc/class/ndc-post-date.php:566
 msgid "Date format not provided"
 msgstr ""
 
-#: inc/class/ndc-post-date.php:571
+#: inc/class/ndc-post-date.php:574
 msgid "Invalid date format"
 msgstr ""
 
-#. translators: %1$d represents the first year, %2$d represents the last year in the supported Nepali date range.
-#: inc/frameworks/nepali-calendar/nepali-calendar.php:462
-#: inc/frameworks/nepali-calendar/nepali-calendar.php:494
-msgid "Supported only between %1$d-%2$d"
-msgstr ""
-
-#: inc/frameworks/nepali-calendar/nepali-calendar.php:469
-#: inc/frameworks/nepali-calendar/nepali-calendar.php:501
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:460
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:514
 msgid "Error! month value can be between 1-12 only"
 msgstr ""
 
-#: inc/frameworks/nepali-calendar/nepali-calendar.php:473
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:464
 msgid "Error! day value can be between 1-31 only"
 msgstr ""
 
-#: inc/frameworks/nepali-calendar/nepali-calendar.php:505
+#. translators: %d represents the maximum number of days in the given month.
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:471
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:526
+#, php-format
+msgid "Error! day value can be between 1-%d only"
+msgstr ""
+
+#. translators: %1$d represents the first year, %2$d represents the last year in the supported Nepali date range.
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:483
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:507
+#, php-format
+msgid "Supported only between %1$d-%2$d"
+msgstr ""
+
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:518
 msgid "Error! day value can be between 1-32 only"
 msgstr ""
 
-#. translators: %s example array..
-#: inc/functions/functions.php:47
-#: inc/functions/functions.php:92
-msgid "Invalid array provided, please pass array in this format: %s"
+#: inc/frameworks/nepali-calendar/nepali-calendar.php:792
+msgid "Invalid date"
 msgstr ""
 
 #: inc/hooks/wp-ajax.php:35
 msgid "Invalid request parameters"
 msgstr ""
 
-#: inc/hooks/wp-ajax.php:55
+#: inc/hooks/wp-ajax.php:59
 msgid "Conversion failed"
 msgstr ""
 
-#: inc/hooks/wp-footer.php:61
+#: inc/hooks/wp-footer.php:71
 msgid "Please wait..."
 msgstr ""
 
-#: inc/hooks/wp-footer.php:63
+#: inc/hooks/wp-footer.php:73
 msgid "कृपया पर्खनुहोस्..."
 msgstr ""
 
-#: inc/hooks/wp-footer.php:71
+#: inc/hooks/wp-footer.php:83
 msgid "Invalid response"
 msgstr ""
 
-#: inc/hooks/wp-footer.php:75
+#: inc/hooks/wp-footer.php:87
 msgid "Error processing request"
 msgstr ""
 
 #: inc/shortcode/shortcode-nepali-date-converter.php:33
-#: inc/widgets/widget-nepali-date-converter.php:52
-#: inc/widgets/widget-nepali-date-converter.php:187
+#: inc/widgets/widget-nepali-date-converter.php:49
+#: inc/widgets/widget-nepali-date-converter.php:184
 msgid "Nepali to English"
 msgstr ""
 
 #: inc/shortcode/shortcode-nepali-date-converter.php:34
-#: inc/widgets/widget-nepali-date-converter.php:53
-#: inc/widgets/widget-nepali-date-converter.php:188
+#: inc/widgets/widget-nepali-date-converter.php:50
+#: inc/widgets/widget-nepali-date-converter.php:185
 msgid "English to Nepali"
 msgstr ""
 
@@ -269,56 +280,57 @@ msgstr ""
 msgid "Easily convert English Date to Nepali Date and Vice Versa"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:62
+#: inc/widgets/widget-nepali-date-converter.php:59
 msgid "Enter title:"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:74
+#: inc/widgets/widget-nepali-date-converter.php:71
 msgid "Disable convert nep to eng"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:81
+#: inc/widgets/widget-nepali-date-converter.php:78
 msgid "Disable convert eng to nep"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:87
+#: inc/widgets/widget-nepali-date-converter.php:84
 msgid "Result format"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:92
-#: inc/widgets/widget-nepali-date-converter.php:138
+#: inc/widgets/widget-nepali-date-converter.php:89
+#: inc/widgets/widget-nepali-date-converter.php:135
 msgid "1,25,9"
 msgstr ""
 
 #. translators: 1: Example date format, 2: Opening anchor tag to WordPress date formatting codex, 3: Closing anchor tag.
-#: inc/widgets/widget-nepali-date-converter.php:97
+#: inc/widgets/widget-nepali-date-converter.php:94
 #: inc/widgets/widget-today-date.php:96
+#, php-format
 msgid "By default the date format is %1$s. Other %2$sdate formats%3$s also supported except \"S\""
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:108
+#: inc/widgets/widget-nepali-date-converter.php:105
 msgid "Nepali date language"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:115
+#: inc/widgets/widget-nepali-date-converter.php:112
 #: inc/widgets/widget-today-date.php:117
 msgid "Nepali"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:116
+#: inc/widgets/widget-nepali-date-converter.php:113
 #: inc/widgets/widget-today-date.php:118
 msgid "English"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:133
+#: inc/widgets/widget-nepali-date-converter.php:130
 msgid "Nepali to english button text"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:143
+#: inc/widgets/widget-nepali-date-converter.php:140
 msgid "English to Nepali button text"
 msgstr ""
 
-#: inc/widgets/widget-nepali-date-converter.php:148
+#: inc/widgets/widget-nepali-date-converter.php:145
 msgid "Select option"
 msgstr ""
 

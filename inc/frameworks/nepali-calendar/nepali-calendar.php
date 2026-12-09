@@ -391,6 +391,7 @@ if ( ! class_exists( 'NDC_Nepali_Calendar' ) ) {
 			),
 			'from'     => '',
 			'result'   => '',
+			'error'    => '',
 		);
 
 		/**
@@ -437,10 +438,11 @@ if ( ! class_exists( 'NDC_Nepali_Calendar' ) ) {
 		 * @since 1.0.0
 		 */
 		public function get_english_date_range(): array {
-			$nepali_range = $this->get_nepali_date_range();
+			$min_date      = $this->get_english_min_date();
+			$max_date      = $this->get_english_max_date();
 			return array(
-				'first' => $nepali_range['first'] - 57,
-				'last'  => $nepali_range['last'] - 56,
+				'first' => $min_date[0],
+				'last'  => $max_date[0],
 			);
 		}
 
@@ -454,23 +456,34 @@ if ( ! class_exists( 'NDC_Nepali_Calendar' ) ) {
 		 * @since 1.0.0
 		 */
 		private function validate_english_date( int $year, int $month, int $day ) {
-			$english_range = $this->get_english_date_range();
+			if ( $month < 1 || $month > 12 ) {
+				return __( 'Error! month value can be between 1-12 only', 'nepali-date-converter' );
+			}
 
-			if ( $year < $english_range['first'] || $year > $english_range['last'] ) {
+			if ( $day < 1 ) {
+				return __( 'Error! day value can be between 1-31 only', 'nepali-date-converter' );
+			}
+
+			$month_days = $this->is_leap_year( $year ) ? $this->leap_month_days : $this->month_days;
+			if ( $day > $month_days[ $month - 1 ] ) {
+				return sprintf(
+					// translators: %d represents the maximum number of days in the given month.
+					__( 'Error! day value can be between 1-%d only', 'nepali-date-converter' ),
+					$month_days[ $month - 1 ]
+				);
+			}
+
+			$english_range = $this->get_english_date_range();
+			$date_tuple    = array( $year, $month, $day );
+
+			if ( $this->compare_date_tuple( $date_tuple, $this->get_english_min_date() ) < 0
+			|| $this->compare_date_tuple( $date_tuple, $this->get_english_max_date() ) > 0 ) {
 				return sprintf(
 				// translators: %1$d represents the first year, %2$d represents the last year in the supported Nepali date range.
 					__( 'Supported only between %1$d-%2$d', 'nepali-date-converter' ),
 					$english_range['first'],
 					$english_range['last']
 				);
-			}
-
-			if ( $month < 1 || $month > 12 ) {
-				return __( 'Error! month value can be between 1-12 only', 'nepali-date-converter' );
-			}
-
-			if ( $day < 1 || $day > 31 ) {
-				return __( 'Error! day value can be between 1-31 only', 'nepali-date-converter' );
 			}
 
 			return true;
@@ -501,11 +514,166 @@ if ( ! class_exists( 'NDC_Nepali_Calendar' ) ) {
 				return __( 'Error! month value can be between 1-12 only', 'nepali-date-converter' );
 			}
 
-			if ( $day < 1 || $day > 32 ) {
+			if ( $day < 1 ) {
 				return __( 'Error! day value can be between 1-32 only', 'nepali-date-converter' );
 			}
 
+			$cal_index    = $year - $nepali_range['first'];
+			$days_in_month = $this->calendar_data[ $cal_index ][ $month ];
+			if ( $day > $days_in_month ) {
+				return sprintf(
+					// translators: %d represents the maximum number of days in the given month.
+					__( 'Error! day value can be between 1-%d only', 'nepali-date-converter' ),
+					$days_in_month
+				);
+			}
+
 			return true;
+		}
+
+		/**
+		 * Normalizes a date input array to integer year/month/day/hour/min/sec.
+		 *
+		 * Non-scalar or missing values become 0 so validation can report them
+		 * instead of raising warnings or type errors.
+		 *
+		 * @param array $input_date Raw date input.
+		 * @return array Normalized date input.
+		 */
+		private function normalize_date_input( array $input_date ): array {
+			$normalized = array();
+			foreach ( array( 'year', 'month', 'day', 'hour', 'min', 'sec' ) as $key ) {
+				$raw                    = $input_date[ $key ] ?? null;
+				$normalized[ $key ]     = is_scalar( $raw ) ? (int) $raw : 0;
+			}
+			return $normalized;
+		}
+
+		/**
+		 * Builds the standard conversion result skeleton.
+		 *
+		 * @param string $from     Conversion direction ('eng' or 'nep').
+		 * @param array  $eng_date English date array.
+		 * @param array  $nep_date Nepali date array.
+		 * @param string $result   Formatted result, empty on error.
+		 * @param string $error    Error message, empty on success.
+		 * @return array Date data skeleton.
+		 */
+		private function build_date_data( string $from, array $eng_date, array $nep_date, string $result = '', string $error = '' ): array {
+			return array(
+				'from'     => $from,
+				'eng_date' => $eng_date,
+				'nep_date' => $nep_date,
+				'result'   => $result,
+				'error'    => $error,
+			);
+		}
+
+		/**
+		 * Compares two (year, month, day) tuples.
+		 *
+		 * @param array $a First date tuple.
+		 * @param array $b Second date tuple.
+		 * @return int Negative if $a is earlier, 0 if equal, positive if later.
+		 */
+		private function compare_date_tuple( array $a, array $b ): int {
+			for ( $i = 0; $i < 3; $i++ ) {
+				if ( $a[ $i ] !== $b[ $i ] ) {
+					return $a[ $i ] < $b[ $i ] ? -1 : 1;
+				}
+			}
+			return 0;
+		}
+
+		/**
+		 * Floor division for possibly negative dividends.
+		 *
+		 * @param int $a Dividend.
+		 * @param int $b Divisor (positive).
+		 * @return int Floored quotient.
+		 */
+		private function floor_div( int $a, int $b ): int {
+			if ( $a >= 0 ) {
+				return intdiv( $a, $b );
+			}
+			return - intdiv( - $a + $b - 1, $b );
+		}
+
+		/**
+		 * Days since 1970-01-01 for a Gregorian date (Hinnant's algorithm).
+		 *
+		 * @param int $y Year.
+		 * @param int $m Month.
+		 * @param int $d Day.
+		 * @return int Days since epoch.
+		 */
+		private function days_from_civil( int $y, int $m, int $d ): int {
+			$y   -= $m <= 2 ? 1 : 0;
+			$era  = $this->floor_div( $y, 400 );
+			$yoe  = $y - $era * 400;
+			$mp   = $m > 2 ? $m - 3 : $m + 9;
+			$doy  = intdiv( 153 * $mp + 2, 5 ) + $d - 1;
+			$doe  = $yoe * 365 + intdiv( $yoe, 4 ) - intdiv( $yoe, 100 ) + $doy;
+			return $era * 146097 + $doe - 719468;
+		}
+
+		/**
+		 * Inverse of days_from_civil().
+		 *
+		 * @param int $z Days since epoch.
+		 * @return array (year, month, day) tuple.
+		 */
+		private function civil_from_days( int $z ): array {
+			$z   += 719468;
+			$era  = $this->floor_div( $z, 146097 );
+			$doe  = $z - $era * 146097;
+			$yoe  = intdiv( $doe - intdiv( $doe, 1460 ) + intdiv( $doe, 36524 ) - intdiv( $doe, 146096 ), 365 );
+			$y    = $yoe + $era * 400;
+			$doy  = $doe - ( 365 * $yoe + intdiv( $yoe, 4 ) - intdiv( $yoe, 100 ) );
+			$mp   = intdiv( 5 * $doy + 2, 153 );
+			$d    = $doy - intdiv( 153 * $mp + 2, 5 ) + 1;
+			$m    = $mp + ( $mp < 10 ? 3 : -9 );
+			$y   += $m <= 2 ? 1 : 0;
+			return array( $y, $m, $d );
+		}
+
+		/**
+		 * Total number of days covered by the Nepali calendar data.
+		 *
+		 * @return int Total days.
+		 */
+		private function get_calendar_total_days(): int {
+			static $total_days = null;
+			if ( null === $total_days ) {
+				$total_days = 0;
+				foreach ( $this->calendar_data as $year_data ) {
+					for ( $m = 1; $m <= 12; $m++ ) {
+						$total_days += $year_data[ $m ];
+					}
+				}
+			}
+			return $total_days;
+		}
+
+		/**
+		 * First supported English date tuple (1943-04-14, the shared anchor).
+		 *
+		 * @return array (year, month, day) tuple.
+		 */
+		private function get_english_min_date(): array {
+			$ref = $this->ref_dates['nep_to_eng'];
+			return array( $ref['eng_year'], $ref['eng_month'], $ref['eng_day'] );
+		}
+
+		/**
+		 * Last supported English date tuple, derived from the calendar data.
+		 *
+		 * @return array (year, month, day) tuple.
+		 */
+		private function get_english_max_date(): array {
+			$min     = $this->get_english_min_date();
+			$ordinal = $this->days_from_civil( $min[0], $min[1], $min[2] ) + $this->get_calendar_total_days() - 1;
+			return $this->civil_from_days( $ordinal );
 		}
 
 		/**
@@ -549,78 +717,67 @@ if ( ! class_exists( 'NDC_Nepali_Calendar' ) ) {
 		 * @since 1.0.0
 		 */
 		public function eng_to_nep( array $input_date, string $date_format = 'nep_char', string $format = 'D, F j, Y' ): array {
-			$year  = $input_date['year'];
-			$month = $input_date['month'];
-			$day   = $input_date['day'];
+			$input_date = $this->normalize_date_input( $input_date );
+			$year       = $input_date['year'];
+			$month      = $input_date['month'];
+			$day        = $input_date['day'];
 
-			$validation = $this->validate_english_date( $year, $month, $day );
-			if ( true !== $validation ) {
-				return esc_html( $validation );
-			}
-
-			$this->date_data = array(
-				'from'     => 'eng',
-				'eng_date' => array(
+			$this->date_data = $this->build_date_data(
+				'eng',
+				array(
 					'year'  => $year,
 					'month' => $month,
 					'date'  => $day,
 				),
-				'nep_date' => array(
+				array(
 					'year'  => '',
 					'month' => '',
 					'date'  => '',
-				),
-				'result'   => '',
+				)
 			);
 
-			$ref           = $this->ref_dates['eng_to_nep'];
-			$ref_eng_year  = $ref['eng_year'];
-			$ref_nep_year  = $ref['nep_year'];
-			$ref_nep_month = $ref['nep_month'];
-			$ref_nep_day   = $ref['nep_day'];
-			$day_of_week   = $ref['day_of_week'];
-
-			$total_days = 0;
-
-			for ( $y = 0; $y < ( $year - $ref_eng_year ); $y++ ) {
-				$total_days += $this->is_leap_year( $ref_eng_year + $y ) ? 366 : 365;
+			$validation = $this->validate_english_date( $year, $month, $day );
+			if ( true !== $validation ) {
+				$this->date_data['error'] = $validation;
+				return $this->date_data;
 			}
 
-			$month_days = $this->is_leap_year( $year ) ? $this->leap_month_days : $this->month_days;
-			for ( $m = 0; $m < ( $month - 1 ); $m++ ) {
-				$total_days += $month_days[ $m ];
+			$min_date = $this->get_english_min_date();
+			$offset   = $this->days_from_civil( $year, $month, $day )
+				- $this->days_from_civil( $min_date[0], $min_date[1], $min_date[2] );
+
+			// 1943-04-14 (offset 0) was a Wednesday. Placeholders use 1=Sunday .. 7=Saturday.
+			$day_of_week = ( 3 + $offset ) % 7 + 1;
+
+			$nepali_range = $this->get_nepali_date_range();
+			$nep_year     = $nepali_range['first'];
+			$nep_month    = 1;
+			$cal_index    = 0;
+			$remaining    = $offset;
+
+			while ( true ) {
+				$year_days = 0;
+				for ( $m = 1; $m <= 12; $m++ ) {
+					$year_days += $this->calendar_data[ $cal_index ][ $m ];
+				}
+				if ( $remaining < $year_days ) {
+					break;
+				}
+				$remaining -= $year_days;
+				++$nep_year;
+				++$cal_index;
 			}
 
-			$total_days += $day;
-
-			$nep_year  = $ref_nep_year;
-			$nep_month = $ref_nep_month;
-			$nep_day   = $ref_nep_day;
-			$cal_index = 0;
-
-			while ( $total_days > 0 ) {
-				$days_in_month = $this->calendar_data[ $cal_index ][ $nep_month ];
-
-				++$nep_day;
-				++$day_of_week;
-
-				if ( $nep_day > $days_in_month ) {
-					++$nep_month;
-					$nep_day = 1;
+			while ( true ) {
+				$month_days = $this->calendar_data[ $cal_index ][ $nep_month ];
+				if ( $remaining < $month_days ) {
+					break;
 				}
-
-				if ( $day_of_week > 7 ) {
-					$day_of_week = 1;
-				}
-
-				if ( $nep_month > 12 ) {
-					++$nep_year;
-					$nep_month = 1;
-					++$cal_index;
-				}
-
-				--$total_days;
+				$remaining -= $month_days;
+				++$nep_month;
 			}
+
+			$nep_day = $remaining + 1;
 
 			$hour = $input_date['hour'] ?? 0;
 			$min  = $input_date['min'] ?? 0;
@@ -632,7 +789,8 @@ if ( ! class_exists( 'NDC_Nepali_Calendar' ) ) {
 				$datetime  = new DateTimeImmutable( $date_str, new DateTimeZone( 'UTC' ) );
 				$timestamp = $datetime->getTimestamp();
 			} catch ( Exception $e ) {
-				return $input_date;
+				$this->date_data['error'] = __( 'Invalid date', 'nepali-date-converter' );
+				return $this->date_data;
 			}
 
 			$replacements = array(
@@ -645,7 +803,7 @@ if ( ! class_exists( 'NDC_Nepali_Calendar' ) ) {
 				'F' => array_keys( $this->long_eng_nep_mth )[ $nep_month - 1 ],
 				'M' => array_keys( $this->short_eng_nep_mth )[ $nep_month - 1 ],
 				'Y' => $nep_year,
-				'y' => substr( $nep_year, 2 ),
+				'y' => substr( (string) $nep_year, 2 ),
 				'a' => gmdate( 'a', $timestamp ),
 				'A' => gmdate( 'A', $timestamp ),
 				'g' => gmdate( 'g', $timestamp ),
@@ -766,29 +924,30 @@ if ( ! class_exists( 'NDC_Nepali_Calendar' ) ) {
 		 * @since 1.0.0
 		 */
 		public function nep_to_eng( array $input_date, string $format = 'D, F j, Y' ): array {
-			$year  = $input_date['year'];
-			$month = $input_date['month'];
-			$day   = $input_date['day'];
+			$input_date = $this->normalize_date_input( $input_date );
+			$year       = $input_date['year'];
+			$month      = $input_date['month'];
+			$day        = $input_date['day'];
 
-			$validation = $this->validate_nepali_date( $year, $month, $day );
-			if ( true !== $validation ) {
-				return esc_html( $validation );
-			}
-
-			$this->date_data = array(
-				'from'     => 'nep',
-				'nep_date' => array(
-					'year'  => $year,
-					'month' => $month,
-					'date'  => $day,
-				),
-				'eng_date' => array(
+			$this->date_data = $this->build_date_data(
+				'nep',
+				array(
 					'year'  => '',
 					'month' => '',
 					'date'  => '',
 				),
-				'result'   => '',
+				array(
+					'year'  => $year,
+					'month' => $month,
+					'date'  => $day,
+				)
 			);
+
+			$validation = $this->validate_nepali_date( $year, $month, $day );
+			if ( true !== $validation ) {
+				$this->date_data['error'] = $validation;
+				return $this->date_data;
+			}
 
 			$ref           = $this->ref_dates['nep_to_eng'];
 			$ref_nep_year  = $ref['nep_year'];

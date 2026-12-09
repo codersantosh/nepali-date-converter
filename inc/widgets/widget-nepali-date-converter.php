@@ -30,11 +30,8 @@ if ( ! class_exists( 'Widget_NDC' ) ) {
 				)
 			);
 
-			// Load scripts only if widget is active.
-			if ( is_active_widget( false, false, $this->id_base ) ) {
-				add_action( 'wp_enqueue_scripts', 'ndc_widget_scripts' );
-				add_action( 'wp_footer', 'ndc_widget_wp_footer' );
-			}
+			// Note: hooks are registered by the footer callback based on
+			// whether the converter was rendered (see ndc-frontend.php).
 		}
 
 		/**

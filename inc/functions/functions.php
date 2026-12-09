@@ -37,18 +37,22 @@ if ( ! function_exists( 'ndc_eng_to_nep_date' ) ) {
 	 * @param array  $input_date Date array with year, month, day keys.
 	 * @param string $date_format Output format ('nep_char' or 'eng_char').
 	 * @param string $format PHP date format string.
-	 * @return array|string Converted date data or error message
+	 * @return array Converted date data. On invalid input the skeleton is returned with 'error' set and 'result' empty.
 	 * @since 1.1.0
 	 */
 	function ndc_eng_to_nep_date( array $input_date, string $date_format = 'nep_char', string $format = 'D, F j, Y' ) {
-		if ( ! ndc_array_key_exists( array( 'year', 'month', 'day' ), $input_date ) ) {
-			return sprintf(
-				// translators: %s example array..
-				__( 'Invalid array provided, please pass array in this format: %s', 'nepali-date-converter' ),
-				'array( "year"=>"2015","month"=>"09","day"=>"11" )'
-			);
-		}
-		return ndc_nepali_calendar()->eng_to_nep( $input_date, trim( $date_format ), $format );
+		$normalized = array_merge(
+			array(
+				'year'  => 0,
+				'month' => 0,
+				'day'   => 0,
+				'hour'  => 0,
+				'min'   => 0,
+				'sec'   => 0,
+			),
+			$input_date
+		);
+		return ndc_nepali_calendar()->eng_to_nep( $normalized, trim( $date_format ), $format );
 	}
 }
 
@@ -66,9 +70,9 @@ if ( ! function_exists( 'ndc_convert_eng_to_nep' ) ) {
 		$parts = explode( '-', trim( $input_date_str ) );
 		return ndc_nepali_calendar()->eng_to_nep(
 			array(
-				'year'  => (int) $parts[0],
-				'month' => (int) $parts[1],
-				'day'   => (int) $parts[2],
+				'year'  => isset( $parts[0] ) ? (int) $parts[0] : 0,
+				'month' => isset( $parts[1] ) ? (int) $parts[1] : 0,
+				'day'   => isset( $parts[2] ) ? (int) $parts[2] : 0,
 			),
 			trim( $date_format ),
 			$format
@@ -82,18 +86,19 @@ if ( ! function_exists( 'ndc_nep_to_eng_date' ) ) {
 	 *
 	 * @param array  $input_date Date array with year, month, day keys.
 	 * @param string $format PHP date format string.
-	 * @return array|string Converted date data or error message
+	 * @return array Converted date data. On invalid input the skeleton is returned with 'error' set and 'result' empty.
 	 * @since 1.1.0
 	 */
 	function ndc_nep_to_eng_date( array $input_date, string $format = 'D, F j, Y' ) {
-		if ( ! ndc_array_key_exists( array( 'year', 'month', 'day' ), $input_date ) ) {
-			return sprintf(
-				// translators: %s example array..
-				__( 'Invalid array provided, please pass array in this format: %s', 'nepali-date-converter' ),
-				'array( "year"=>"2015","month"=>"09","day"=>"11" )'
-			);
-		}
-		return ndc_nepali_calendar()->nep_to_eng( $input_date, $format );
+		$normalized = array_merge(
+			array(
+				'year'  => 0,
+				'month' => 0,
+				'day'   => 0,
+			),
+			$input_date
+		);
+		return ndc_nepali_calendar()->nep_to_eng( $normalized, $format );
 	}
 }
 
@@ -110,9 +115,9 @@ if ( ! function_exists( 'ndc_convert_nep_to_eng' ) ) {
 		$parts = explode( '-', trim( $input_date_str ) );
 		return ndc_nepali_calendar()->nep_to_eng(
 			array(
-				'year'  => (int) $parts[0],
-				'month' => (int) $parts[1],
-				'day'   => (int) $parts[2],
+				'year'  => isset( $parts[0] ) ? (int) $parts[0] : 0,
+				'month' => isset( $parts[1] ) ? (int) $parts[1] : 0,
+				'day'   => isset( $parts[2] ) ? (int) $parts[2] : 0,
 			),
 			$format
 		);

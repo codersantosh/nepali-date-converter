@@ -12,6 +12,16 @@ if ( ! function_exists( 'ndc_widget_wp_footer' ) ) :
 	 * @since 1.0.0
 	 */
 	function ndc_widget_wp_footer() {
+		// Only print the converter script on pages that rendered the converter.
+		if ( ! class_exists( 'NDC_Frontend' ) || ! NDC_Frontend::is_converter_used() ) {
+			return;
+		}
+
+		// Print jQuery now: core prints footer scripts at wp_footer priority 20,
+		// which would otherwise place the jQuery src after this inline script.
+		wp_enqueue_script( 'jquery' );
+		wp_print_scripts( 'jquery' );
+
 		// Generate nonce for AJAX requests.
 		$ajax_nonce = wp_create_nonce( 'ndc_ajax_nonce' );
 		?>
@@ -67,6 +77,8 @@ if ( ! function_exists( 'ndc_widget_wp_footer' ) ) :
 							success: function(response) {
 								if (response && response.success && response.data) {
 									result_html.html(response.data);
+								} else if (response && response.data) {
+									result_html.html(response.data);
 								} else {
 									result_html.html('<?php esc_html_e( 'Invalid response', 'nepali-date-converter' ); ?>');
 								}
@@ -84,3 +96,4 @@ if ( ! function_exists( 'ndc_widget_wp_footer' ) ) :
 		<?php
 	}
 endif;
+add_action( 'wp_footer', 'ndc_widget_wp_footer', 10 );

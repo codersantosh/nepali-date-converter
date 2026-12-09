@@ -76,9 +76,6 @@ if ( ! function_exists( 'ndc_today_shortcode' ) ) :
 		// Get the frontend converter instance.
 		$front_date_converter = ndc_frontend();
 
-		// Add nonce field for security (if form submission is involved).
-		wp_nonce_field( 'ndc_today_date_action', 'ndc_today_nonce' );
-
 		// Display today's date.
 		$front_date_converter->today_date(
 			array(

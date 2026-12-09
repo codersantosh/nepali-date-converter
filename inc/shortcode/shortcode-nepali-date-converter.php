@@ -81,9 +81,6 @@ if ( ! function_exists( 'ndc_shortcode' ) ) :
 		// Get the frontend converter instance.
 		$front_date_converter = ndc_frontend();
 
-		// Add nonce field for security.
-		wp_nonce_field( 'ndc_date_conversion', 'ndc_nonce' );
-
 		// Display the converter.
 		$front_date_converter->nepali_date_converter(
 			array(
