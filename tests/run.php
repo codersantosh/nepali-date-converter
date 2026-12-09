@@ -408,6 +408,42 @@ run_case(
 		$out = $post_date->sanitize_options( array( 'post_types' => array( 'post', 123, array( 'x' ) ) ) );
 		check( $out['post_types'] === array( 'post', '123' ), 'sanitize post_types filters non-scalars' );
 
+		// Idempotency: the canonical stored shape (explicit false toggles)
+		// must round-trip unchanged through update_option()/sanitize.
+		$canonical = array(
+			'active'          => array(
+				'date'          => false,
+				'time'          => false,
+				'modified_date' => false,
+				'modified_time' => false,
+			),
+			'date_format'     => array( 'selected' => 'F j, Y', 'custom' => '' ),
+			'force_format'    => false,
+			'human_time_diff' => array(
+				'front'   => false,
+				'home'    => false,
+				'archive' => false,
+				'single'  => false,
+				'suffix'  => 'अगाडि',
+			),
+			'post_types'      => array( 'post' ),
+		);
+		$out = $post_date->sanitize_options( $canonical );
+		check( $out === $canonical, 'sanitize idempotent: explicit false toggles stay false' );
+		check(
+			$post_date->sanitize_options( $out ) === $out,
+			'sanitize idempotent: second pass identical'
+		);
+
+		$out = $post_date->sanitize_options(
+			array(
+				'active'       => array( 'date' => '0', 'time' => '1' ),
+				'force_format' => 0,
+			)
+		);
+		check( $out['active']['date'] === false && $out['active']['time'] === true, "sanitize toggles: '0' false, '1' true" );
+		check( $out['force_format'] === false, 'sanitize toggles: 0 stays false' );
+
 		// init() merge semantics.
 		$ref  = new ReflectionClass( $post_date );
 		$prop = $ref->getProperty( 'options' );
