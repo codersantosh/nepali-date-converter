@@ -40,6 +40,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Resolve version and immutable commit
         id: resolve
@@ -59,7 +60,7 @@ jobs:
             release_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${tag}"
           fi
 
-          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)*$ ]]; then
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Release tag must look like v3.0.7; received '$tag'."
             exit 1
           fi
@@ -72,6 +73,14 @@ jobs:
           head_commit="$(git rev-parse HEAD)"
           if [[ "$commit" != "$head_commit" ]]; then
             echo "::error::Tag $tag resolves to $commit but checkout is $head_commit."
+            exit 1
+          fi
+
+          version="${tag#v}"
+          header_version="$(sed -n 's/^Version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' nepali-date-converter.php | head -1)"
+          constant_version="$(sed -n "s/.*NEPALI_DATE_CONVERTER_VERSION', '\([0-9][0-9.]*\)'.*/\1/p" nepali-date-converter.php | head -1)"
+          if [[ "$header_version" != "$version" || "$constant_version" != "$version" ]]; then
+            echo "::error::Tag version $version does not match plugin header Version ($header_version) / NEPALI_DATE_CONVERTER_VERSION ($constant_version)."
             exit 1
           fi
 
@@ -116,6 +125,7 @@ jobs:
         with:
           ref: ${{ needs.guard.outputs.commit }}
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -205,26 +215,33 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # Release-event only: workflow_dispatch always stops after packaging
+  # (dry-run), so the published release asset is the sole deploy input.
+  # Recovery from a failed post-publish deploy is a fix-forward patch tag.
   deploy:
     name: Deploy to WordPress.org SVN
     needs: [guard, package]
     if: >-
       needs.guard.outputs.exists == 'false' &&
-      ((github.event_name == 'release' && github.event.release.prerelease == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.dry_run == false))
+      github.event_name == 'release' && github.event.release.prerelease == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
     environment: wordpress-org
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.guard.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
       - uses: actions/download-artifact@v4
         with:
           name: nepali-date-converter-${{ needs.guard.outputs.version }}
           path: deploy/artifact
 
       - name: Download published release asset
-        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.guard.outputs.tag }}
@@ -237,16 +254,6 @@ jobs:
             --pattern "nepali-date-converter-${VERSION}.zip" \
             --pattern "nepali-date-converter-${VERSION}.zip.sha256" \
             --dir asset
-
-      - name: Use artifact ZIP as asset (manual dispatch)
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-        run: |
-          set -euo pipefail
-          mkdir -p asset
-          cp "deploy/artifact/nepali-date-converter-${VERSION}.zip" asset/
-          cp "deploy/artifact/nepali-date-converter-${VERSION}.zip.sha256" asset/
 
       - name: Gate 1 — asset verifies against its attached sidecar
         env:
@@ -287,38 +294,21 @@ jobs:
       - name: Sync trunk and tag to SVN
         id: publish
         env:
+          WORK_DIR: ${{ runner.temp }}/svn-nepali-date-converter
+          EXTRACTED_DIR: ${{ github.workspace }}/extracted/nepali-date-converter
           VERSION: ${{ needs.guard.outputs.version }}
-          COMMIT: ${{ needs.guard.outputs.commit }}
+          RELEASE_COMMIT: ${{ needs.guard.outputs.commit }}
           RELEASE_URL: ${{ needs.guard.outputs.release_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_URL: https://plugins.svn.wordpress.org/nepali-date-converter
         run: |
           set -euo pipefail
-          work="${RUNNER_TEMP}/svn-nepali-date-converter"
-          svn checkout --quiet --non-interactive \
-            --username "$SVN_USERNAME" --password "$SVN_PASSWORD" --no-auth-cache \
-            "$SVN_URL" "$work"
-
-          rsync -av --delete \
-            "${GITHUB_WORKSPACE}/extracted/nepali-date-converter/" "$work/trunk/"
-
-          svn copy --parents --quiet "$work/trunk" "$work/tags/${VERSION}"
-          (cd "$work" && svn add --force --parents trunk tags -q)
-          (cd "$work" && svn status trunk tags | awk '$1=="!" {print $2}' | xargs -r svn delete --quiet)
-
-          message="Release ${VERSION}
-
-          Git commit: ${COMMIT}
-          Artifact SHA-256: $(python3 -c "import json; print(json.load(open('deploy/artifact/artifact-manifest.json'))['zip_sha256'])")
-          Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
-          Release: ${RELEASE_URL}"
-          commit_out="$(cd "$work" && svn commit --non-interactive \
-            --username "$SVN_USERNAME" --password "$SVN_PASSWORD" --no-auth-cache \
-            -m "$message")"
-          echo "$commit_out"
-          revision="$(printf '%s' "$commit_out" | sed -n 's/.*r\([0-9][0-9]*\).*/\1/p' | tail -1)"
-          echo "revision=${revision}" >> "$GITHUB_OUTPUT"
+          export ZIP_SHA256="$(python3 -c "import json; print(json.load(open('deploy/artifact/artifact-manifest.json'))['zip_sha256'])")"
+          out="$(bash .github/scripts/svn-sync.sh)"
+          echo "$out"
+          echo "revision=$(printf '%s' "$out" | sed -n 's/^REVISION=//p' | tail -1)" >> "$GITHUB_OUTPUT"
 
       - name: Verify remote SVN tag matches extracted tree
         env:
