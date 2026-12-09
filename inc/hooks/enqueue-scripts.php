@@ -24,5 +24,7 @@ if ( ! function_exists( 'ndc_widget_scripts' ) ) {
 		 */
 		do_action( 'ndc_after_widget_scripts' );
 	}
-	add_action( 'wp_enqueue_scripts', 'ndc_widget_scripts' );
+		// Kept for backward compatibility. jQuery is printed by the gated
+		// wp_footer callback (ndc_widget_wp_footer) only when the converter
+		// was rendered; it is no longer enqueued on every frontend page.
 }

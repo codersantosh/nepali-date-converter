@@ -103,6 +103,28 @@ if ( ! class_exists( 'NDC_Frontend' ) ) {
 		private static $instance = null;
 
 		/**
+		 * Whether the converter UI was rendered during this request.
+		 *
+		 * Set only by nepali_date_converter() (shortcode and widget paths).
+		 * The footer hook uses it to print the converter AJAX script only on
+		 * pages that actually rendered the converter.
+		 *
+		 * @var bool
+		 * @since 3.0.7
+		 */
+		private static $converter_used = false;
+
+		/**
+		 * Whether the converter UI was rendered during this request.
+		 *
+		 * @return bool
+		 * @since 3.0.7
+		 */
+		public static function is_converter_used(): bool {
+			return self::$converter_used;
+		}
+
+		/**
 		 * Gets the singleton instance.
 		 *
 		 * @return NDC_Frontend
@@ -184,6 +206,8 @@ if ( ! class_exists( 'NDC_Frontend' ) ) {
 		 * @since 1.0.0
 		 */
 		public function nepali_date_converter( array $args ): void {
+			self::$converter_used = true;
+
 			$args = wp_parse_args(
 				$args,
 				array(
@@ -382,6 +406,16 @@ if ( ! class_exists( 'NDC_Frontend' ) ) {
 				$args['nepali_date_lang'],
 				$args['result_format']
 			);
+
+			if ( ! is_array( $nepali_date ) || ! empty( $nepali_date['error'] )
+			|| ! isset( $nepali_date['nep_date']['year'], $nepali_date['nep_date']['month'], $nepali_date['nep_date']['date'], $nepali_date['result'] ) ) {
+				return array(
+					'year'   => $eng_date['year'],
+					'month'  => $eng_date['month'],
+					'day'    => $eng_date['day'],
+					'result' => '',
+				);
+			}
 
 			return array(
 				'year'   => (int) $nepali_date['nep_date']['year'],
