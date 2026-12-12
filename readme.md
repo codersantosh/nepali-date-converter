@@ -136,6 +136,10 @@ Absolutely! Use the provided helper functions or shortcodes as needed.
 
 ## Changelog
 
+### 3.0.8 - 2026-12-12
+
+- Fixed direct file access protection in the main plugin file
+
 ### 3.0.7 - 2026-12-09
 
 - Fixed the number of days for Mangsir (30 to 29), Poush (29 to 30), and Magh (30 to 29) in BS 2083
