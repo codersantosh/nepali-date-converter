@@ -61,7 +61,7 @@ jobs:
           fi
 
           if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Release tag must look like v3.0.7; received '$tag'."
+            echo "::error::Release tag must look like vX.Y.Z; received '$tag'."
             exit 1
           fi
           if ! git show-ref --verify --quiet "refs/tags/${tag}"; then

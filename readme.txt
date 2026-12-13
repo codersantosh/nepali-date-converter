@@ -5,7 +5,7 @@ Tags: Nepali post date, Nepali date converter, today Nepali date, English to Nep
 Requires at least: 4.9
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 3.0.7
+Stable tag: 3.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html 
 
@@ -120,6 +120,9 @@ Absolutely. Use the helper functions or shortcodes as needed.
 7. Combined output via shortcode
 
 == Changelog ==
+
+= 3.0.8 - 2026-12-12 =
+* Fixed: Hardened direct file access protection in the main plugin file.
 
 = 3.0.7 - 2026-12-09 =
 * Fixed: Corrected the number of days for Mangsir (30 to 29), Poush (29 to 30) and Magh (30 to 29) in BS 2083. Dates from Mangsir 1, 2083 onward converted one day late, including BS 2084 New Year.

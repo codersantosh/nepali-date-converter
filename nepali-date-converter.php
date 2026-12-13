@@ -3,7 +3,7 @@
 Plugin Name: Nepali Date Converter
 Plugin URI: https://www.addonspress.com/wordpress-plugins/nepali-date-converter/
 Description: Convert English to Nepali Date and Vice Versa and Post Date to Nepali Date.
-Version: 3.0.7
+Version: 3.0.8
 Author: addonspress
 Author URI: https://www.addonspress.com/
 License: GPLv2 or later
@@ -15,12 +15,11 @@ Domain Path: /languages
 */
 
 /*Make sure we don't expose any info if called directly*/
-if ( ! function_exists( 'add_action' ) ) {
-	echo 'Hi there!  I\'m just a plugin, not much I can do when called directly.';
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 /*Define Constants for this plugin*/
-define( 'NEPALI_DATE_CONVERTER_VERSION', '3.0.7' );
+define( 'NEPALI_DATE_CONVERTER_VERSION', '3.0.8' );
 define( 'NEPALI_DATE_CONVERTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'NEPALI_DATE_CONVERTER_URL', plugin_dir_url( __FILE__ ) );
 define( 'NEPALI_DATE_CONVERTER_NAME', plugin_basename( __FILE__ ) );

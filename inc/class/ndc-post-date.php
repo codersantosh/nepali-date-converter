@@ -662,6 +662,12 @@ if ( ! class_exists( 'NDC_Post_Date' ) ) {
 				return $the_date;
 			}
 
+			// Machine-readable formats feed datetime attributes; converting
+			// them corrupts the attribute and breaks downstream rendering.
+			if ( in_array( $format, array( 'c', DATE_W3C ), true ) ) {
+				return $the_date;
+			}
+
 			// Determine format to use.
 			$result_format = $format && ! $this->options['force_format']
 				? $format
