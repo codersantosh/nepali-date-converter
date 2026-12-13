@@ -532,6 +532,12 @@ run_case(
 		$bad    = (object) array( 'post_date' => 'not-a-date', 'post_type' => 'post' );
 		$result = $post_date->convert_post_date_to_nepali( 'Original Date', 'F j, Y', $bad );
 		check( $result === 'Original Date', 'invalid post date falls back to original string' );
+
+		$machine = '2026-12-16T10:00:00+00:00';
+		$result  = $post_date->convert_post_date_to_nepali( $machine, 'c', $post );
+		check( $result === $machine, 'machine-readable c format is left unchanged' );
+		$result = $post_date->convert_post_date_to_nepali( $machine, DATE_W3C, $post );
+		check( $result === $machine, 'machine-readable DATE_W3C format is left unchanged' );
 	}
 );
 
